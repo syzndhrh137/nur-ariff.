@@ -201,7 +201,8 @@
   'use strict';
   const API = (window.PLANNER_API || '').trim();
   const DEMO = !API;
-  const CACHE_KEY = 'planner-cache-v1', ME_KEY = 'planner-me', TAB_KEY = 'planner-tab';
+  // v2: IDs were renumbered on 29 Nov, so copies saved on phones before that are ignored
+  const CACHE_KEY = 'planner-cache-v2', ME_KEY = 'planner-me', TAB_KEY = 'planner-tab';
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -361,7 +362,7 @@
       e.stopPropagation();
       const t = data.tasks.find(x => x.ID === b.dataset.check); if (!t) return;
       const next = isDone(t) ? 'Not Started' : 'Done';
-      send({ action: 'updateTask', id: t.ID, fields: { Status: next } }, () => { t.Status = next; });
+      send({ action: 'updateTask', id: t.ID, match: t['Task / Item'], fields: { Status: next } }, () => { t.Status = next; });
     });
     root.querySelectorAll('.item[data-id]').forEach(el => el.onclick = () => editTask(data.tasks.find(x => x.ID === el.dataset.id)));
   }
@@ -523,7 +524,7 @@
       const vals = collect(); const ch = changed(t, vals);
       if (!vals['Task / Item']) { toast('Task name is needed', true); return false; }
       if (!Object.keys(ch).length) return true;
-      return send({ action: 'updateTask', id: t.ID, fields: ch }, () => Object.assign(t, ch));
+      return send({ action: 'updateTask', id: t.ID, match: t['Task / Item'], fields: ch }, () => Object.assign(t, ch));
     });
   }
 
